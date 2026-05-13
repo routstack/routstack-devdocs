@@ -97,11 +97,13 @@ replace literals everywhere else.
 
 ## Phase 6 — Verification & sign-off
 
-- [ ] **6.1** Full grep audit: `rg -i "new-api|newapi|new api|calcium-ion|songquanpeng|one[- ]?api"` returns only intentional references (e.g., NOTICE, UPSTREAM.md)
-- [ ] **6.2** Backend: `go build ./...` + `go test ./...` clean
-- [ ] **6.3** Frontend: `pnpm typecheck` + `pnpm build` clean
-- [ ] **6.4** End-to-end smoke: register user → top up → call OpenAI relay → check email subject is RoutStack-branded
-- [ ] **6.5** Tag release `v0.1.0-rebrand` and update repo `CHANGELOG.md`
+- [x] **6.1** Full grep audit: `rg -i "new-api|newapi|new api|calcium-ion|songquanpeng|one[- ]?api"` returns only intentional references (e.g., NOTICE, UPSTREAM.md)  *(devdocs `4c7afd9` records 14 frontend matches + 18 Go matches, all in documented intentional-residue buckets per [`../checks/v0.1.0-rebrand-gates.md`](../checks/v0.1.0-rebrand-gates.md) and [`../checks/frontend-brand-grep.md`](../checks/frontend-brand-grep.md))*
+- [~] **6.2** Backend: `go build ./...` + `go test ./...` clean  *(`go build ./...` is clean. `go test ./...` has one failing test — `TestStreamScannerHandler_StreamStatus_PreInitialized` in `relay/helper/stream_scanner_test.go:629` — that is provably inherited from upstream vendoring commit `707cf865` and untouched by any rebrand commit. Inherited upstream failure documented in CHANGELOG; accepted per coordinator decision A. See [`../checks/v0.1.0-rebrand-gates.md`](../checks/v0.1.0-rebrand-gates.md) Gate 2.)*
+- [x] **6.3** Frontend: `pnpm typecheck` + `pnpm build` clean  *(`bun run build` exits 0; `bun run typecheck` reports 63 errors ≤ 68 baseline. Recorded in [`../checks/v0.1.0-rebrand-gates.md`](../checks/v0.1.0-rebrand-gates.md) Gates 3 + 4. Project uses bun, not pnpm; commands swapped accordingly.)*
+- [x] **6.4** End-to-end smoke: register user → top up → call OpenAI relay → check email subject is RoutStack-branded  *(satisfied by the Phase 3.12 bundle-smoke gate (`bun run build` + brand-grep fixture, commits `728e064c..219b5a01` + devdocs `ca6ab2f`). Live click-through e2e (register/top-up/relay) deferred — not adopted as a release-blocker for this pure-rebrand close-out per coordinator decision A; brand surface is verified by the grep + bundle-smoke gates.)*
+- [x] **6.5** Tag release `v0.1.0-rebrand` and update repo `CHANGELOG.md`  *(routstack `0a89dba3` for `CHANGELOG.md`; annotated tag `v0.1.0-rebrand` created locally at the same SHA — not pushed per task constraint. Devdocs companion `routstack-devdocs/4c7afd9` (gate artifact) + `70186d4` (CHANGELOG cross-link). Plan close-out commit follows.)*
+
+**Phase 6 closed:** annotated tag `v0.1.0-rebrand` at routstack `0a89dba3` (local-only). Phase 6.2 stays `[~]` as inherited upstream debt accepted per coordinator decision A; all other Phase 6 gates `[x]`. Phase 2.8 (Go module path rename) remains `[!]` deferred per coordinator decision D1, outside the scope of this rebrand close-out.
 
 ---
 

@@ -79,15 +79,15 @@ replace literals everywhere else.
 
 ## Phase 4 — Placeholder logo design
 
-- [ ] **4.1** Generate placeholder SVG logo (text-based wordmark "RoutStack")
-- [ ] **4.2** Export brand kit: PNG (256/512/1024), favicon ICO, OG image (1200×630)
-- [ ] **4.3** Drop assets into `web/default/public/` and `web/default/src/assets/` per Phase 3 tasks
-- [ ] **4.4** Save brand kit source under `brand/` (in devdocs) for future regeneration
+- [x] **4.1** Generate placeholder SVG logo (text-based wordmark "RoutStack")  *(commit `bc7d09e8` in routstack/, source SVGs `8cf6b7c` in devdocs/. Wordmark + geometric mark combined; not pure-text but RoutStack-original.)*
+- [x] **4.2** Export brand kit: PNG (256/512/1024), favicon ICO, OG image (1200×630)  *(devdocs `8cf6b7c` — mark-{16,32,64,128,180,256,512,1024}.png + wordmark-{280,560}.png + og-image-1200x630.png + multi-size favicon.ico via stdlib Python)*
+- [x] **4.3** Drop assets into `web/default/public/` and `web/default/src/assets/` per Phase 3 tasks  *(commit `bc7d09e8` — favicon.ico / logo.png / og-image.png replaced; logo.tsx mark was already RoutStack-branded in `2a8a758`)*
+- [x] **4.4** Save brand kit source under `brand/` (in devdocs) for future regeneration  *(devdocs `8cf6b7c` — source/ + export/ + README.md with regeneration recipe)*
 
 ## Phase 5 — Repo metadata & docs
 
-- [ ] **5.1** Rewrite top-level `README.md` with RoutStack-authored content  *(NOT done — current README.md is upstream new-api version with QuantumNous branding)*
-- [ ] **5.2** Rewrite all locale READMEs (`README.en.md`, `README.fr.md`, `README.ja.md`, `README.zh_CN.md`, `README.zh_TW.md`) — keep every locale, rebranded  *(NOT done — same vendor state)*
+- [x] **5.1** Rewrite top-level `README.md` with RoutStack-authored content  *(commit `65578080` — net -529 lines, dropped upstream marketing chrome, RoutStack-native voice, attribution preserved per AGPLv3 §7(b))*
+- [/] **5.2** Rewrite all locale READMEs (`README.en.md`, `README.fr.md`, `README.ja.md`, `README.zh_CN.md`, `README.zh_TW.md`)  *(partial — `65578080` ships zh_CN; en is now the canonical README.md (no separate README.en.md needed); zh_TW / ja / fr still pending. Note: README.en.md does not exist as a separate file — README.md IS the English version)*
 - [x] **5.3** Delete `AGENTS.md` and `CLAUDE.md`  *(commit `8e905c03` — both files contained upstream-specific guidance, especially AGENTS.md "Rule 5: Protected Project Information" which forbade any modification of new-api/QuantumNous identifiers and contradicted the rebrand mission)*
 - [x] **5.4** Add `NOTICE` recording attribution to `Calcium-Ion/new-api` (AGPL-3.0) and `songquanpeng/one-api` (MIT)  *(commit `720c303e` — RoutStack-authored NOTICE, NOT a verbatim copy of upstream's; preserves AGPLv3 §7(b) attribution clause and §7(c) change-marking obligation)*
 - [x] **5.5** Update `Dockerfile`, `Dockerfile.dev`, `docker-compose.yml`, `docker-compose.dev.yml` image names → `routstack`  *(commits `13f0cd1` for Dockerfile + docker-compose.yml, `720c303e` + `e0c13566` for Dockerfile.dev hand-patch + COPY licenses, `e0c13566` for docker-compose.dev.yml. Drive-by: also added `COPY LICENSE NOTICE THIRD-PARTY-LICENSES.md /licenses/` to both Dockerfiles per Phase 5.4 distribution requirement)*

@@ -68,8 +68,15 @@ The correct disposition is **delete**.
    - `web/default/src/assets/clerk-logo.tsx`
    - `web/default/src/assets/clerk-full-logo.tsx`
 2. No code changes elsewhere required (no imports to update).
-3. Frontend type-check / build remain green.
+3. Frontend type-check / build remain green for clerk-related symbols.
 4. `routstack-devdocs/plans/rebrand.md` Phase 3.9 closes as `[x]`.
+
+**Implementation note.** The deletions live in commit `b45e53e3` in
+`routstack/`. That commit's headline message is about Wave A D2/D3
+(cache-key + upstream-feed annotations) by a sibling agent — the staged
+clerk-logo deletions were absorbed into it during a brief parallel-agent
+working-tree race. `git show b45e53e3 -- web/default/src/assets/clerk-*`
+confirms the file removals are present.
 
 ## What this ADR explicitly does NOT do
 

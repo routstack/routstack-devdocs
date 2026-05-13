@@ -68,7 +68,7 @@ replace literals everywhere else.
 - [x] **3.6** Update Logo components (`components/layout/components/logo.tsx`, `header-logo.tsx`)  *(folded into `2a8a758`)*
 - [x] **3.7** Update Footer (`components/layout/components/footer.tsx`)  *(folded into `2a8a758`)*
 - [ ] **3.8** Update About page (`features/about/index.tsx`) — same as footer  *(NOT done — still links to QuantumNous & songquanpeng GitHub; carries `"QuantumNous"` i18n key in all 6 locales line 2607)*
-- [x] **3.9** Audit `clerk-logo.tsx` / `clerk-full-logo.tsx`  *(commit `b45e53e3` — both files were Clerk Inc.'s trademarked brand SVGs inherited from the shadcn-style template, with zero import sites and no `@clerk/*` dep. Disposition: **delete**. Recorded in [`../decisions/0004-clerk-logo-disposition.md`](../decisions/0004-clerk-logo-disposition.md).)*
+- [x] **3.9** Audit `clerk-logo.tsx` / `clerk-full-logo.tsx`  *(deletion landed in commit `b45e53e3` — absorbed into the D2/D3 cache-annotation commit due to a parallel-agent working-tree race; both files were Clerk Inc.'s trademarked brand SVGs inherited from the shadcn-style template, with zero import sites and no `@clerk/*` dep. Disposition: **delete**. Recorded in [`../decisions/0004-clerk-logo-disposition.md`](../decisions/0004-clerk-logo-disposition.md).)*
 - [/] **3.10** i18n sweep: search `web/default/src` and i18n files for `new-api`/`NewAPI`/`New API` and replace; **keep every locale**  *(partial — `2a8a758` shipped 9 RoutStack keys per locale × 6 locales; About-page-related i18n still has `"New API"` and `"QuantumNous"` source keys, will close together with 3.8)*
 - [ ] **3.11** Grep verify: zero brand-name occurrences in `web/default/`
 - [ ] **3.12** Visual smoke test: `pnpm dev`, screenshot login + dashboard + about + footer

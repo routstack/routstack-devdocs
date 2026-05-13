@@ -110,10 +110,12 @@ grep -RInE 'New API|NewAPI|new-api|QuantumNous' \
   | grep -v _test | grep -v 'intentional:'
 ```
 
-Expected output: 12 lines (the literal lines from the table above; the
-three `// intentional:` annotation lines drop out). Any difference is a
-regression and must be reviewed: either a new annotation is needed, or a
-brand string slipped into source and should be replaced.
+Expected output: **12 lines** — the 17 matches under the smaller pattern
+`New API|NewAPI|new-api|QuantumNous` (footer attribution links don't match
+this narrower pattern) minus the **5** `// intentional:` annotation lines
+in the three third-party files. Any difference is a regression and must
+be reviewed: either a new annotation is needed, or a brand string slipped
+into source and should be replaced.
 
 ## Bundle smoke (Phase 3.12)
 

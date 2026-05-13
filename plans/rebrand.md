@@ -49,29 +49,33 @@ diffs are clean and reviewable.
 Strategy: introduce a `common/brand` package as the single source of truth;
 replace literals everywhere else.
 
-- [ ] **2.1** Create `common/brand/brand.go` exporting `Name`, `DisplayName`, `Domain`, `SupportEmail`, `RepoURL`, `IssuesURL`
-- [ ] **2.2** Replace `common.SystemName = "New API"` default with `brand.DisplayName` ("RoutStack")
-- [ ] **2.3** Update boot banner in `common/sys_log.go` to use brand package
-- [ ] **2.4** Update email templates in `controller/misc.go` (verification + password reset subjects/bodies); ensure no Chinese strings still reference "New API"
-- [ ] **2.5** Update passkey display name (`service/passkey/service.go`, `setting/system_setting/passkey.go`)
-- [ ] **2.6** Replace upstream GitHub URLs in `main.go`, `middleware/recover.go` (error pages) with `brand.RepoURL` / `brand.IssuesURL` (point to placeholder until repo is published; document in `UPSTREAM.md`)
-- [ ] **2.7** Triage upstream URLs in controllers (`topup.go`, `channel-billing.go`, `subscription_payment_epay.go`, `relay/channel/openai/adaptor.go`, `common/init.go`) — keep, replace, or remove per intent
-- [ ] **2.8** Grep verify: zero occurrences of `new-api`, `NewAPI`, `New API`, `Calcium-Ion`, `songquanpeng` in `*.go` outside vendor / generated code
+- [~] **2.1** Create `common/brand/brand.go` exporting `Name`, `DisplayName`, `Domain`, `SupportEmail`, `RepoURL`, `IssuesURL`  *(deferred — `db21254` instead just changed `var SystemName = "RoutStack"` in `common/constants.go`. Brand-pkg refactor is real but wasn't done; can revisit if Phase 2.6/2.7 grow many more brand literals)*
+- [x] **2.2** Replace `common.SystemName = "New API"` default with brand.DisplayName ("RoutStack")  *(commit `db21254` — direct const change in `common/constants.go:15`)*
+- [x] **2.3** Update boot banner in `common/sys_log.go` to use brand package  *(folded into 2.2 — banner reads `SystemName` so changing the const propagates automatically)*
+- [x] **2.4** Update email templates in `controller/misc.go` (verification + password reset subjects/bodies); ensure no Chinese strings still reference "New API"  *(folded into 2.2 — templates use `common.SystemName` interpolation)*
+- [x] **2.5** Update passkey display name (`service/passkey/service.go`, `setting/system_setting/passkey.go`)  *(folded into 2.2 — both sites use `common.SystemName`)*
+- [/] **2.6** Replace upstream GitHub URLs in `main.go`, `middleware/recover.go` (error pages) with `brand.RepoURL` / `brand.IssuesURL`  *(partial — `relay/channel/openai/adaptor.go` HTTP-Referer was changed to `https://routstack.com` in `53b885f2`; main.go and middleware/recover.go remain to audit)*
+- [/] **2.7** Triage upstream URLs in controllers (`topup.go`, `channel-billing.go`, `subscription_payment_epay.go`, `relay/channel/openai/adaptor.go`, `common/init.go`) — keep, replace, or remove per intent  *(partial — only `relay/channel/openai/adaptor.go` HTTP-Referer done in `53b885f2`)*
+- [!] **2.8** Grep verify: zero occurrences of `new-api`, `NewAPI`, `New API`, `Calcium-Ion`, `songquanpeng` in `*.go` outside vendor / generated code  *(blocked — 247 lines remain, dominated by the unrenamed Go module path `github.com/QuantumNous/new-api` in 378 import statements. Module path rename is a separate plan; until then 2.8 cannot be ✅)*
 
 ## Phase 3 — Frontend rebrand (`web/default/` only)
 
-- [ ] **3.1** Update `web/default/package.json` `name` → `routstack-web`
-- [ ] **3.2** Update `web/default/index.html` `<title>` → `RoutStack`
-- [ ] **3.3** Replace `web/default/public/favicon.ico` with placeholder
-- [ ] **3.4** Replace `web/default/public/logo.png` with placeholder
-- [ ] **3.5** Replace `web/default/src/assets/logo.tsx` SVG with placeholder mark
-- [ ] **3.6** Update Logo components (`components/layout/components/logo.tsx`, `header-logo.tsx`)
-- [ ] **3.7** Update Footer (`components/layout/components/footer.tsx`) — brand name + remove upstream attribution links or replace with our own
-- [ ] **3.8** Update About page (`features/about/index.tsx`) — same as footer
-- [ ] **3.9** Audit `clerk-logo.tsx` / `clerk-full-logo.tsx` — confirm Clerk integration vs. new-api self-branding; keep or remove accordingly
-- [ ] **3.10** i18n sweep: search `web/default/src` and i18n files for `new-api`/`NewAPI`/`New API` and replace; **keep every locale** (no language pruning)
+- [x] **3.1** Update `web/default/package.json` `name` → `routstack-web`  *(commit `2a8a758`)*
+- [x] **3.2** Update `web/default/index.html` `<title>` → `RoutStack`  *(folded into `2a8a758`)*
+- [/] **3.3** Replace `web/default/public/favicon.ico` with placeholder  *(deferred to Phase 4 — Phase 4.3 is the actual asset drop)*
+- [/] **3.4** Replace `web/default/public/logo.png` with placeholder  *(deferred to Phase 4)*
+- [/] **3.5** Replace `web/default/src/assets/logo.tsx` SVG with placeholder mark  *(deferred to Phase 4)*
+- [x] **3.6** Update Logo components (`components/layout/components/logo.tsx`, `header-logo.tsx`)  *(folded into `2a8a758`)*
+- [x] **3.7** Update Footer (`components/layout/components/footer.tsx`)  *(folded into `2a8a758`)*
+- [ ] **3.8** Update About page (`features/about/index.tsx`) — same as footer  *(NOT done — still links to QuantumNous & songquanpeng GitHub; carries `"QuantumNous"` i18n key in all 6 locales line 2607)*
+- [ ] **3.9** Audit `clerk-logo.tsx` / `clerk-full-logo.tsx`
+- [/] **3.10** i18n sweep: search `web/default/src` and i18n files for `new-api`/`NewAPI`/`New API` and replace; **keep every locale**  *(partial — `2a8a758` shipped 9 RoutStack keys per locale × 6 locales; About-page-related i18n still has `"New API"` and `"QuantumNous"` source keys, will close together with 3.8)*
 - [ ] **3.11** Grep verify: zero brand-name occurrences in `web/default/`
 - [ ] **3.12** Visual smoke test: `pnpm dev`, screenshot login + dashboard + about + footer
+
+### Phase 3.13 — Landing page redesign  *(out-of-original-scope, added 2026-05-13)*
+
+- [x] **3.13** Replace inherited new-api marketing landing (gateway-card, scrolling-icons, feature bento, how-it-works, stats, cta) with three RoutStack-native sections (Hero / Providers / DropIn) + i18n entries for the new copy and the `RoutStack` brand keys.  *(commit `0970b910`)*
 
 ## Phase 4 — Placeholder logo design
 
@@ -82,14 +86,14 @@ replace literals everywhere else.
 
 ## Phase 5 — Repo metadata & docs
 
-- [ ] **5.1** Rewrite top-level `README.md` with RoutStack-authored content
-- [ ] **5.2** Rewrite all locale READMEs (`README.en.md`, `README.fr.md`, `README.ja.md`, `README.zh_CN.md`, `README.zh_TW.md`) — keep every locale, rebranded
-- [ ] **5.3** Delete `AGENTS.md` and `CLAUDE.md` (upstream's AI-assistant guides; project-specific replacements written later when our workflow stabilizes)
-- [ ] **5.4** Keep inherited AGPL-3.0 `LICENSE` unchanged (per 0.5 Option A); add `NOTICE` recording attribution to `Calcium-Ion/new-api` (AGPL-3.0) and `songquanpeng/one-api` (MIT)
-- [ ] **5.5** Update `Dockerfile`, `Dockerfile.dev`, `docker-compose.yml`, `docker-compose.dev.yml` image names → `routstack`
-- [ ] **5.6** Rename `new-api.service` → `routstack.service`; update `[Unit]`, `[Service]` descriptors
+- [ ] **5.1** Rewrite top-level `README.md` with RoutStack-authored content  *(NOT done — current README.md is upstream new-api version with QuantumNous branding)*
+- [ ] **5.2** Rewrite all locale READMEs (`README.en.md`, `README.fr.md`, `README.ja.md`, `README.zh_CN.md`, `README.zh_TW.md`) — keep every locale, rebranded  *(NOT done — same vendor state)*
+- [x] **5.3** Delete `AGENTS.md` and `CLAUDE.md`  *(commit `8e905c03` — both files contained upstream-specific guidance, especially AGENTS.md "Rule 5: Protected Project Information" which forbade any modification of new-api/QuantumNous identifiers and contradicted the rebrand mission)*
+- [x] **5.4** Add `NOTICE` recording attribution to `Calcium-Ion/new-api` (AGPL-3.0) and `songquanpeng/one-api` (MIT)  *(commit `720c303e` — RoutStack-authored NOTICE, NOT a verbatim copy of upstream's; preserves AGPLv3 §7(b) attribution clause and §7(c) change-marking obligation)*
+- [x] **5.5** Update `Dockerfile`, `Dockerfile.dev`, `docker-compose.yml`, `docker-compose.dev.yml` image names → `routstack`  *(commits `13f0cd1` for Dockerfile + docker-compose.yml, `720c303e` + `e0c13566` for Dockerfile.dev hand-patch + COPY licenses, `e0c13566` for docker-compose.dev.yml. Drive-by: also added `COPY LICENSE NOTICE THIRD-PARTY-LICENSES.md /licenses/` to both Dockerfiles per Phase 5.4 distribution requirement)*
+- [x] **5.6** Rename `new-api.service` → `routstack.service`; update `[Unit]`, `[Service]` descriptors  *(commit `e0c13566`)*
 - [ ] **5.7** Rebrand `electron/` (app id, product name, window title, icons) — desktop app is retained
-- [ ] **5.8** Update `makefile` targets that reference brand strings
+- [ ] **5.8** Update `makefile` targets that reference brand strings  *(no-op — verified makefile contains zero brand strings)*
 
 ## Phase 6 — Verification & sign-off
 

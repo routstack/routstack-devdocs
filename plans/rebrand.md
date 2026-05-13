@@ -1,0 +1,118 @@
+# Rebrand Execution Plan — new-api → RoutStack
+
+> Companion to `../inventory/newapi-branding.md`. Every task below is atomic and
+> independently verifiable. **Mark `[x]` when done; never erase a task.**
+> If a task is dropped, mark it `[~]` with a one-line reason.
+>
+> **Workflow rule (per project owner):** documents are updated *before* code
+> changes are committed. Each completed task references the commit SHA(s) that
+> implemented it.
+
+## Conventions
+
+- **Brand (display)**: `RoutStack` (CamelCase) — see [`../decisions/0002-product-name-routstack.md`](../decisions/0002-product-name-routstack.md)
+- **Brand (technical)**: `routstack` (lowercase) — repo, packages, modules, domains
+- **Chinese sub-brand**: TBD (candidates: 路栈 / 路斯) — separate ADR, non-blocking
+- **Primary domain**: `routstack.com` (owned)
+- **Support**: `support@routstack.com`
+- **Source-of-truth constant**: a single Go const package will hold brand
+  strings; nothing else hard-codes them.
+- **Commit messages**: Conventional Commits (`feat:`, `chore:`, `docs:`, …);
+  one task ≈ one commit unless mechanically tied.
+
+---
+
+## Phase 0 — Foundation (no code yet, decision artifacts)
+
+- [x] **0.1** Initialize repo skeleton (`.gitignore`) — `1644785` (initial `REFS/` and `dev-docs/` later moved to sibling `refs/` and `routstack-devdocs/`)
+- [x] **0.2** Clone `Calcium-Ion/new-api` into sibling `refs/new-api` — `1644785`
+- [x] **0.3** Inventory branding surface — `ef2ec52` (`../inventory/newapi-branding.md`)
+- [x] **0.4** Lock product decisions (brand, domain, fork strategy, drop classic) — this commit
+- [x] **0.5** Verify LICENSE compatibility — **DECIDED: Option A** (accept AGPL-3.0, publish source). new-api is AGPL-3.0; RoutStack inherits it. Decision + rationale in [`../decisions/0001-license-agpl-3.0.md`](../decisions/0001-license-agpl-3.0.md). — this commit
+- [x] **0.6** Define brand-string Go package layout — recorded in [`../decisions/0003-brand-package-layout.md`](../decisions/0003-brand-package-layout.md): `common/brand` package, compile-time constants only, `common.SystemName` keeps DB override semantics. — this commit
+- [x] **0.7** Lock product name — **DECIDED: RoutStack** after 5-round exploration of ~70 candidates. Rationale in [`../decisions/0002-product-name-routstack.md`](../decisions/0002-product-name-routstack.md); full log in [`../brainstorm/product-naming.md`](../brainstorm/product-naming.md). — this commit
+- [ ] **0.8** Owner-side asset reservation: register `routstack.ai` + `routstack.io`; create `github.com/routstack` org; reserve `routstack` on npm and Docker Hub (verify Docker Hub `routstack` namespace status — fall back to `routstack-ai` if active)
+
+## Phase 1 — Fork the source tree (mechanical, no rebrand yet)
+
+Goal: get new-api source into repo root **unchanged**, so subsequent rebrand
+diffs are clean and reviewable.
+
+- [x] **1.1** Copy `../refs/new-api/` contents (excluding `.git`, `web/classic/`) to repo root  *(done — vendored at `e0b6eb3a`; web/classic was kept on initial import then removed in 1.2 below for an auditable diff)*
+- [x] **1.2** Drop `web/classic/` theme system and verify `go build ./...` + `bun run typecheck` succeed  *(commit `c9f7ce0`)*
+- [x] **1.3** Verify `web/default/` typechecks (`bun install` + `bun run typecheck`)  *(done — folded into 1.2)*
+- [x] **1.4** Single `chore: vendor` commit at baseline so future diffs show only rebrand changes  *(commit `707cf86`)*
+- [x] **1.5** Add `UPSTREAM.md` recording source repo, commit SHA `e0b6eb3`, intentional divergence, and pull-update procedure
+
+## Phase 2 — Backend rebrand (Go)
+
+Strategy: introduce a `common/brand` package as the single source of truth;
+replace literals everywhere else.
+
+- [ ] **2.1** Create `common/brand/brand.go` exporting `Name`, `DisplayName`, `Domain`, `SupportEmail`, `RepoURL`, `IssuesURL`
+- [ ] **2.2** Replace `common.SystemName = "New API"` default with `brand.DisplayName` ("RoutStack")
+- [ ] **2.3** Update boot banner in `common/sys_log.go` to use brand package
+- [ ] **2.4** Update email templates in `controller/misc.go` (verification + password reset subjects/bodies); ensure no Chinese strings still reference "New API"
+- [ ] **2.5** Update passkey display name (`service/passkey/service.go`, `setting/system_setting/passkey.go`)
+- [ ] **2.6** Replace upstream GitHub URLs in `main.go`, `middleware/recover.go` (error pages) with `brand.RepoURL` / `brand.IssuesURL` (point to placeholder until repo is published; document in `UPSTREAM.md`)
+- [ ] **2.7** Triage upstream URLs in controllers (`topup.go`, `channel-billing.go`, `subscription_payment_epay.go`, `relay/channel/openai/adaptor.go`, `common/init.go`) — keep, replace, or remove per intent
+- [ ] **2.8** Grep verify: zero occurrences of `new-api`, `NewAPI`, `New API`, `Calcium-Ion`, `songquanpeng` in `*.go` outside vendor / generated code
+
+## Phase 3 — Frontend rebrand (`web/default/` only)
+
+- [ ] **3.1** Update `web/default/package.json` `name` → `routstack-web`
+- [ ] **3.2** Update `web/default/index.html` `<title>` → `RoutStack`
+- [ ] **3.3** Replace `web/default/public/favicon.ico` with placeholder
+- [ ] **3.4** Replace `web/default/public/logo.png` with placeholder
+- [ ] **3.5** Replace `web/default/src/assets/logo.tsx` SVG with placeholder mark
+- [ ] **3.6** Update Logo components (`components/layout/components/logo.tsx`, `header-logo.tsx`)
+- [ ] **3.7** Update Footer (`components/layout/components/footer.tsx`) — brand name + remove upstream attribution links or replace with our own
+- [ ] **3.8** Update About page (`features/about/index.tsx`) — same as footer
+- [ ] **3.9** Audit `clerk-logo.tsx` / `clerk-full-logo.tsx` — confirm Clerk integration vs. new-api self-branding; keep or remove accordingly
+- [ ] **3.10** i18n sweep: search `web/default/src` and i18n files for `new-api`/`NewAPI`/`New API` and replace; **keep every locale** (no language pruning)
+- [ ] **3.11** Grep verify: zero brand-name occurrences in `web/default/`
+- [ ] **3.12** Visual smoke test: `pnpm dev`, screenshot login + dashboard + about + footer
+
+## Phase 4 — Placeholder logo design
+
+- [ ] **4.1** Generate placeholder SVG logo (text-based wordmark "RoutStack")
+- [ ] **4.2** Export brand kit: PNG (256/512/1024), favicon ICO, OG image (1200×630)
+- [ ] **4.3** Drop assets into `web/default/public/` and `web/default/src/assets/` per Phase 3 tasks
+- [ ] **4.4** Save brand kit source under `brand/` (in devdocs) for future regeneration
+
+## Phase 5 — Repo metadata & docs
+
+- [ ] **5.1** Rewrite top-level `README.md` with RoutStack-authored content
+- [ ] **5.2** Rewrite all locale READMEs (`README.en.md`, `README.fr.md`, `README.ja.md`, `README.zh_CN.md`, `README.zh_TW.md`) — keep every locale, rebranded
+- [ ] **5.3** Delete `AGENTS.md` and `CLAUDE.md` (upstream's AI-assistant guides; project-specific replacements written later when our workflow stabilizes)
+- [ ] **5.4** Keep inherited AGPL-3.0 `LICENSE` unchanged (per 0.5 Option A); add `NOTICE` recording attribution to `Calcium-Ion/new-api` (AGPL-3.0) and `songquanpeng/one-api` (MIT)
+- [ ] **5.5** Update `Dockerfile`, `Dockerfile.dev`, `docker-compose.yml`, `docker-compose.dev.yml` image names → `routstack`
+- [ ] **5.6** Rename `new-api.service` → `routstack.service`; update `[Unit]`, `[Service]` descriptors
+- [ ] **5.7** Rebrand `electron/` (app id, product name, window title, icons) — desktop app is retained
+- [ ] **5.8** Update `makefile` targets that reference brand strings
+
+## Phase 6 — Verification & sign-off
+
+- [ ] **6.1** Full grep audit: `rg -i "new-api|newapi|new api|calcium-ion|songquanpeng|one[- ]?api"` returns only intentional references (e.g., NOTICE, UPSTREAM.md)
+- [ ] **6.2** Backend: `go build ./...` + `go test ./...` clean
+- [ ] **6.3** Frontend: `pnpm typecheck` + `pnpm build` clean
+- [ ] **6.4** End-to-end smoke: register user → top up → call OpenAI relay → check email subject is RoutStack-branded
+- [ ] **6.5** Tag release `v0.1.0-rebrand` and update repo `CHANGELOG.md`
+
+---
+
+## Status Legend
+
+| Mark  | Meaning                                                |
+| ----- | ------------------------------------------------------ |
+| `[ ]` | Pending                                                |
+| `[/]` | In progress (annotate with date and short note)        |
+| `[x]` | Done — followed by commit SHA(s)                       |
+| `[~]` | Dropped — followed by one-line reason                  |
+| `[!]` | Blocked — followed by blocker description              |
+
+## Cross-References
+
+- Inventory of what exists: [`../inventory/newapi-branding.md`](../inventory/newapi-branding.md)
+- Architecture notes (TBD in 0.6): `../decisions/NNNN-brand-package-layout.md`
+- Upstream tracking (TBD in 1.5): `../UPSTREAM.md`

@@ -1,0 +1,77 @@
+You are a senior brand naming strategist for developer-infrastructure startups.
+
+# Project to name
+An AI API gateway / router. It sits between client applications and 40+ upstream
+LLM providers (OpenAI, Anthropic Claude, Google Gemini, Azure OpenAI, AWS Bedrock,
+Mistral, etc.) and provides:
+- a single unified API for all providers
+- routing, load balancing, fallback
+- billing, rate limiting, key management
+- a dashboard for ops
+
+The current codename is "routstack" (route + stack). We are renaming.
+
+# Hard constraints (REJECT any name that fails any of these)
+
+1. **Length**: 4–7 letters total. 5 letters is the sweet spot. NEVER more than 7.
+2. **Syllables**: 1 or 2 syllables only. NEVER 3+.
+3. **Spelling**: hearing the name once must let an English speaker spell it correctly.
+   No silent letters, no foreign-language phonetics that English speakers butcher.
+4. **Pronounceable for Chinese speakers**: avoid consonant clusters that Mandarin
+   speakers struggle with (no "thr", "scr", "tw"-with-vowel-shift). The name should
+   work both in English speech and Chinese tech-podcast speech.
+5. **Domain plausibility**: short common English words (prism, lyra, loom, forge,
+   volt, flux, pulse, plex, edge, axon, vela, nova, orion, iris, apex, crux, onyx,
+   verge, atlas, helm, sage, terra, beam, glow, pivot, ember, spark, arc, port,
+   dock, gate, hub) are ALL ALREADY REGISTERED in .com / .ai / .io / .dev. Do not
+   suggest them. We need invented or uncommon words that can actually be registered.
+6. **No brand collision** with: Stripe, Vercel, Vite, Bun, Astro, Resend, Modal,
+   Linear, Render, Cohere, Mistral, Loom, Prism, Lyra, Notion, Cursor, Supabase,
+   Anthropic, Replicate, Together, Fireworks, Groq, Hermes, Apex, Plex, Iris, Atlas.
+7. **No semantic mismatch**: avoid words that strongly imply something unrelated
+   (e.g., medical, food, fashion, religion).
+8. **Logo-friendly**: visually distinctive in a terminal banner and a square
+   favicon. Letter shapes should not blur together. Prefer mixed ascenders/x-height.
+
+# Style targets (what "good" looks like)
+
+Names should feel like they belong on this list:
+- Stripe, Vercel, Vite, Bun, Astro, Modal, Linear, Render, Cohere, Mistral, Resend,
+  Cursor, Supabase, Replicate, Convex, Tinybird, Turso, Neon, Fly, Railway, Anthropic.
+
+Patterns that work:
+- **Coined Latin/Greek-feeling**: Vercel, Cohere, Mistral, Convex (made up but feel real)
+- **Repurposed short common nouns**: Stripe, Bun, Modal, Render, Linear, Turso, Neon
+  (but the short obvious ones are gone — see constraint 5)
+- **Short compounds with one strong syllable**: Resend, Replicate, Cursor
+
+Avoid:
+- Anything ending in -ly, -ify, -ai, -hub, -kit, -labs, -hq (cliché)
+- Anything starting with "AI" or "LLM"
+- Anything with numbers or hyphens
+
+# Soft semantic anchors (nice-to-have, not required)
+
+Meaning is secondary to memorability. But if a name happens to evoke any of these,
+that's a plus:
+- routing, dispatch, switching, multiplexing
+- bridges, ports, junctions, interchanges
+- conduits, channels, currents
+- coordination, orchestration
+
+Stripe has nothing to do with payments. Vercel has nothing to do with hosting. The
+NAME does not need to mean anything specific — it needs to be memorable.
+
+# Your task
+
+Produce **50 candidate names**. For each:
+
+```
+<NAME> | <letters> chars, <syllables> syl | <one-line rationale> | feel: <gritty|smooth|punchy|elegant>
+```
+
+Rank them by your overall confidence (best first). Be opinionated.
+
+After the 50, give your own **top 5 picks** with a sentence of why.
+
+Output ONLY the list and the top 5. No preamble.

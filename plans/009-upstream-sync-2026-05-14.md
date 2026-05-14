@@ -26,7 +26,7 @@ Per `UPSTREAM.md` §"Pulling updates from upstream" — RoutStack is a Shape-B v
 
 | # | SHA | Action | Title | Reasoning |
 |---|---|---|---|---|
-| 1 | `0526a226` | 🟡 REVIEW → 🟢 TAKE-with-path-prune | **feat: require compliance confirmation for paid features** | 57 files / +1806 -216. Touches `web/classic/` (deleted in RoutStack — must path-prune those 8 files). Touches `payment-settings-section.tsx` where RoutStack rebranded Stripe/Waffo/epay strings — high collision risk; review hunks. High value: payment compliance gate is commercially relevant. |
+| 1 | `0526a226` | ⚫ DEFER | **feat: require compliance confirmation for paid features** | 57 files / +1806 -216. Tried two-pass cherry-pick. **Both passes blocked by missing prerequisites in RoutStack base:** (a) Frontend depends on `web/default/src/features/system-settings/billing/{index,section-registry}.tsx` and `PaymentSetting.jsx` which were introduced by plan-008-deferred commits `0f9f094a` + `dede1e29` (system-settings UI reorg) — those files don't exist in our tree. (b) Backend Go hunks reference `paymentReturnPath` helper which lives in `controller/return_path.go` + `service/return_path.go`, added by plan-008-`469d3747` (🟡 REVIEW, not pulled). Cherry-pick gives 11 `undefined: paymentReturnPath` build errors. Conclusion: this commit transitively depends on plan-008-deferred Wave-B Base-UI items. Bundle it with the Wave-B sprint when we tackle `8b2b03d2` + `469d3747` + `0f9f094a` + `dede1e29` together. Worktree reset, no commit. |
 | 2 | `51b5cbe1` | 🔴 SKIP | fix: prevent combobox over-filtering on focus (#4829) | Fixes a regression introduced by upstream's own newer `combobox-input.tsx` rewrite that added `searchValue` / `selectedOption` / `allowCustomValue` state. RoutStack still carries the **simpler pre-rewrite combobox** (filters directly off `value`, no `searchValue` state). The bug being fixed does not exist in our codebase. Cherry-pick attempt produced expected conflict at line 140 confirming the state-machine divergence. |
 | 3 | `3e588b4d` | ⚫ DEFER | chore(deps-dev): bump ip-address 10.1→10.2 in /electron (#4811) | RoutStack rebranded `electron/package.json` + lockfile (Phase 5.7 `c70d82eb`). Need to re-resolve our renamed lockfile; bundle with next electron deps batch instead of one-off. |
 | 4 | `18282e61` | 🔴 SKIP | chore(deps): update axios 1.15.0→1.15.2 | **Only touches `web/classic/bun.lock`** which RoutStack deleted. Patch would be no-op or conflict. |
@@ -35,85 +35,72 @@ Per `UPSTREAM.md` §"Pulling updates from upstream" — RoutStack is a Shape-B v
 
 | Action | Count |
 |---|---|
-| 🟢 TAKE | 1 (with path-prune) |
-| ⚫ DEFER | 1 |
+| 🟢 TAKE | 0 |
+| ⚫ DEFER | 2 |
 | 🔴 SKIP | 2 |
+
+**This sync sprint is a no-op for the working tree.** All 4 upstream commits are either upstream-only regressions (51b5cbe1, 18282e61) or transitively depend on plan-008-deferred Wave-B Base-UI commits (0526a226, 3e588b4d).
+
+The plan still has value as a recorded decision artifact:
+1. Future-us knows we evaluated all 4 commits and the reasoning
+2. The `paymentReturnPath` / `billing/section-registry.tsx` dependency chain is documented for the eventual Wave-B sprint
+3. The `combobox-input.tsx` state-machine divergence is recorded — next time we sync, we can SKIP-on-sight similar fixes to that file until we adopt the upstream rewrite
 
 ## Execution order
 
-1. **Sprint S1** — Cherry-pick `0526a226` with path-prune of `web/classic/*` + brand-grep gate on the staged diff
-2. **Sprint S2** — Verification: `bun run build`, `bun run typecheck`, brand-debt grep gate, `go build ./...`
-3. **Sprint S3** — Update CHANGELOG; merge `sync/009-2026-05-14` into `main`
+No-op. Plan committed to devdocs. Branch `sync/009-2026-05-14` carries only the `.gitignore` housekeeping commit (`.intent/` exclusion); merge that one commit into `main` and discard the branch.
 
 ## Per-commit execution notes
+
+### `0526a226` — compliance confirmation (DEFERRED, dependency chain)
+
+Attempted two passes:
+
+**Pass A — full cherry-pick `-n`:** 14 `web/classic/*` modify/delete conflicts (expected — we deleted classic), 2 `web/default/src/features/system-settings/billing/*` modify/delete conflicts, 8 content conflicts in `web/default/.../wallet/*` and `i18n/locales/*.json`.
+
+Inspection of the 2 `billing/*` files showed they **don't exist in our tree at all** — git interprets their absence as "deleted in HEAD". They were introduced by plan-008-DEFER commits `0f9f094a feat(default): reorganize system settings pricing UI` and `dede1e29 fix(default): improve billing settings forms`. The compliance gate's `section-registry.tsx` patches add `complianceConfirmed` / `complianceDefaults` props — concrete dependencies on those deferred files.
+
+**Pass B — backend-only path-scoped checkout:** `git checkout 0526a226 -- controller/{option,payment_compliance,payment_webhook_availability,redemption,subscription,subscription_payment_*,topup,user}.go i18n/{keys.go,locales/*.yaml} model/user.go router/api-router.go setting/operation_setting/payment_setting.go` — staged 18 files clean. Brand-grep gate passed (only `github.com/QuantumNous/new-api` import hits, all expected per Phase 2.8 D1 deferral).
+
+But `go build ./...` produced **11 `undefined: paymentReturnPath` errors** in `controller/subscription_payment_epay.go`, `controller/subscription_payment_stripe.go`, `controller/topup.go`. `paymentReturnPath` lives in upstream `controller/return_path.go` + `service/return_path.go`, added by **plan-008-`469d3747` fix: defaut ui triage (#4802)** which we labeled 🟡 REVIEW and did not pull.
+
+`469d3747` itself bundles `common.ThemeAwarePath` (Go) with `web/default/src/features/home/components/sections/hero.tsx` + playground UI changes — i.e. it's a Wave-B Base-UI cluster commit too. Pulling its Go-only slice would work but couples us further to the deferred UI work.
+
+**Decision:** worktree reset, no commit. Bundle this commit with the Wave-B Base-UI sprint when `8b2b03d2` + `469d3747` + `0f9f094a` + `dede1e29` are finally tackled together.
 
 ### `51b5cbe1` — combobox over-filter fix (SKIPPED)
 
 Attempt produced conflict. Inspection of RoutStack's `combobox-input.tsx` shows it filters directly off `value` (no `searchValue` state machine). Upstream's fix targets a `setSearchValue(allowCustomValue ? value : '')` line that does not exist in our tree. The bug being fixed does not apply. `git cherry-pick --abort` performed; no commit.
 
-### `0526a226` — compliance confirmation (the big one)
+### `3e588b4d` — electron `ip-address` bump (DEFERRED, no work)
 
-Strategy: **stage in two passes**:
+No attempt. RoutStack's `electron/package*.json` were renamed in Phase 5.7 (`c70d82eb`); applying an upstream lockfile patch onto our rebranded lockfile would touch the `name`/`description` rebrand. Defer to next electron deps batch where we re-run `bun install` from scratch.
 
-1. **Pass A — pull all hunks except `web/classic/*`**:
-   ```bash
-   git cherry-pick -n -x 0526a226
-   # if it complains about web/classic paths missing (they should — those files are deleted in RoutStack):
-   git reset HEAD -- 'web/classic/**'
-   git checkout -- 'web/classic/**' 2>/dev/null || true   # restore deletion
-   ```
+### `18282e61` — `web/classic/bun.lock` axios bump (SKIPPED, no work)
 
-2. **Pass B — brand-grep gate on the staged diff**:
-   ```bash
-   # the 5 brand patterns from rebrand verification + payment-processor rebrand patterns
-   git diff --cached | grep -E '^\+' | \
-     grep -iE 'new-api|newapi|new api|calcium-ion|songquanpeng|quantumnous' \
-     | grep -vE 'intentional:|LEGACY_SYSTEM_NAME|i18n source-key'
-   # MUST be empty. Any hit blocks the commit.
-   ```
-
-3. **Pass C — payment-processor rebrand re-check**:
-   ```bash
-   # we previously rebranded Stripe ref prefix to 'routstack-ref-' (commit cc868333)
-   # and Waffo fallback email to '...@routstack.local' (commit 300e3e15)
-   git diff --cached -- '**/payment-settings-section.tsx' \
-                       '**/subscription_payment_*.go' \
-                       '**/topup.go' \
-                       | grep -E '^[-+].*?(new-api|newapi)'
-   # if any hit appears here, hand-resolve to keep RoutStack constants
-   ```
-
-4. **Pass D — commit**:
-   ```bash
-   git commit -m "$(cat <<'EOF'
-   chore(upstream-sync): cherry-pick 0526a226 — feat: require compliance confirmation for paid features
-
-   Imported upstream's payment compliance acknowledgement gate for payment,
-   redemption, subscription, and invitation reward flows.
-
-   Path-pruned web/classic/ hunks (RoutStack deleted classic theme in c9f7ce06).
-
-   Brand-grep gate clean. Payment-processor rebrand strings (Stripe ref prefix
-   'routstack-ref-', Waffo fallback email '@routstack.local') preserved.
-
-   (cherry picked from commit 0526a226 — partial, web/classic excluded)
-   EOF
-   )"
-   ```
+`web/classic/` deleted in RoutStack (`c9f7ce06`). Nothing to apply.
 
 ## Acceptance criteria
 
 - [x] Plan committed to `routstack-devdocs/`
 - [x] `51b5cbe1` evaluated → 🔴 SKIP (upstream-only regression, bug does not exist in RoutStack)
-- [ ] `0526a226` cherry-picked with `web/classic/` pruned, brand-grep gate green, payment-rebrand strings preserved
-- [ ] `bun run build` exits 0
-- [ ] `bun run typecheck` ≤ 63 errors (current baseline)
-- [ ] `go build ./...` exits 0
-- [ ] Branch `sync/009-2026-05-14` ready to merge into `main`
-- [ ] `routstack/CHANGELOG.md` updated under "Unreleased"
+- [x] `0526a226` evaluated → ⚫ DEFER (transitively depends on plan-008 Wave-B Base-UI commits `469d3747` + `0f9f094a` + `dede1e29`)
+- [x] `3e588b4d` evaluated → ⚫ DEFER (next electron deps batch)
+- [x] `18282e61` evaluated → 🔴 SKIP (web/classic only, deleted in RoutStack)
+- [ ] Branch `sync/009-2026-05-14` merged into `main` (only commit is `.gitignore` housekeeping; carries no upstream sync)
+- [ ] `routstack/CHANGELOG.md` left alone — no functional change to record
 
 ## Out of scope (DEFER list)
 
-- `3e588b4d` electron ip-address bump — wait for next electron deps batch
-- Plan 008 ⚫ DEFER items (14 commits including `8b2b03d2` 302-file Base UI refactor) — separate plan when ready
-- Plan 008 🟡 REVIEW remnants — separate evaluation
+- `0526a226` compliance gate — bundle into Wave-B Base-UI sprint
+- `3e588b4d` electron ip-address bump — bundle into next electron deps batch
+- `469d3747` fix: defaut ui triage — already plan-008 DEFER, now confirmed dependency for `0526a226`
+- `0f9f094a` + `dede1e29` system-settings billing reorg — already plan-008 DEFER, now confirmed dependency for `0526a226`
+- `8b2b03d2` 302-file mega Base UI refactor — already plan-008 DEFER
+- Remaining plan-008 🟡 REVIEW commits — separate evaluation
+
+## Lessons recorded
+
+1. **Re-grep upstream commits for hidden symbol dependencies before cherry-picking.** `0526a226`'s commit message says "compliance gate" but its `topup.go` patch uses `paymentReturnPath`, an undocumented helper added by `469d3747`. Phase-1 inventory should grep new identifiers in the commit's `+` lines against the fork tree before classification.
+2. **`modify/delete` conflicts on `web/default/src/features/...` paths in a vendored fork mean the path was never in the fork's vendor baseline.** Treat them as "structural dependency on a previously-deferred commit", not as "we removed this on purpose".
+3. **Backend-only path-scoped cherry-pick is a useful triage tool** for evaluating frontend-backend bundled commits, but always run `go build ./...` (with the frontend `dist` stub) before committing — symbol dependencies cross package boundaries.

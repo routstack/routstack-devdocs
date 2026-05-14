@@ -27,7 +27,7 @@ Per `UPSTREAM.md` §"Pulling updates from upstream" — RoutStack is a Shape-B v
 | # | SHA | Action | Title | Reasoning |
 |---|---|---|---|---|
 | 1 | `0526a226` | 🟡 REVIEW → 🟢 TAKE-with-path-prune | **feat: require compliance confirmation for paid features** | 57 files / +1806 -216. Touches `web/classic/` (deleted in RoutStack — must path-prune those 8 files). Touches `payment-settings-section.tsx` where RoutStack rebranded Stripe/Waffo/epay strings — high collision risk; review hunks. High value: payment compliance gate is commercially relevant. |
-| 2 | `51b5cbe1` | 🟢 TAKE | fix: prevent combobox over-filtering on focus (#4829) | 1 file / 1 line `web/default/src/components/ui/combobox-input.tsx`. Trivial. |
+| 2 | `51b5cbe1` | 🔴 SKIP | fix: prevent combobox over-filtering on focus (#4829) | Fixes a regression introduced by upstream's own newer `combobox-input.tsx` rewrite that added `searchValue` / `selectedOption` / `allowCustomValue` state. RoutStack still carries the **simpler pre-rewrite combobox** (filters directly off `value`, no `searchValue` state). The bug being fixed does not exist in our codebase. Cherry-pick attempt produced expected conflict at line 140 confirming the state-machine divergence. |
 | 3 | `3e588b4d` | ⚫ DEFER | chore(deps-dev): bump ip-address 10.1→10.2 in /electron (#4811) | RoutStack rebranded `electron/package.json` + lockfile (Phase 5.7 `c70d82eb`). Need to re-resolve our renamed lockfile; bundle with next electron deps batch instead of one-off. |
 | 4 | `18282e61` | 🔴 SKIP | chore(deps): update axios 1.15.0→1.15.2 | **Only touches `web/classic/bun.lock`** which RoutStack deleted. Patch would be no-op or conflict. |
 
@@ -35,29 +35,21 @@ Per `UPSTREAM.md` §"Pulling updates from upstream" — RoutStack is a Shape-B v
 
 | Action | Count |
 |---|---|
-| 🟢 TAKE | 2 (one with path-prune) |
+| 🟢 TAKE | 1 (with path-prune) |
 | ⚫ DEFER | 1 |
-| 🔴 SKIP | 1 |
+| 🔴 SKIP | 2 |
 
 ## Execution order
 
-Cheapest-first to verify toolchain:
-
-1. **Sprint S1** — Cherry-pick `51b5cbe1` (combobox, 1 line)
-2. **Sprint S2** — Cherry-pick `0526a226` with path-prune of `web/classic/*` + brand-grep gate on the staged diff
-3. **Sprint S3** — Verification: `bun run build`, `bun run typecheck`, brand-debt grep gate, `go build ./...`
-4. **Sprint S4** — Update CHANGELOG; tag follow-on if any
+1. **Sprint S1** — Cherry-pick `0526a226` with path-prune of `web/classic/*` + brand-grep gate on the staged diff
+2. **Sprint S2** — Verification: `bun run build`, `bun run typecheck`, brand-debt grep gate, `go build ./...`
+3. **Sprint S3** — Update CHANGELOG; merge `sync/009-2026-05-14` into `main`
 
 ## Per-commit execution notes
 
-### `51b5cbe1` — combobox over-filter fix
+### `51b5cbe1` — combobox over-filter fix (SKIPPED)
 
-```bash
-git cherry-pick -x 51b5cbe1
-# expect clean apply — 1 line in web/default/src/components/ui/combobox-input.tsx
-```
-
-Brand-grep gate is trivial (no upstream-name in a 1-line ui fix).
+Attempt produced conflict. Inspection of RoutStack's `combobox-input.tsx` shows it filters directly off `value` (no `searchValue` state machine). Upstream's fix targets a `setSearchValue(allowCustomValue ? value : '')` line that does not exist in our tree. The bug being fixed does not apply. `git cherry-pick --abort` performed; no commit.
 
 ### `0526a226` — compliance confirmation (the big one)
 
@@ -111,14 +103,14 @@ Strategy: **stage in two passes**:
 
 ## Acceptance criteria
 
-- [ ] Plan committed to `routstack-devdocs/` before any cherry-pick (single commit)
-- [ ] `51b5cbe1` cherry-picked clean
+- [x] Plan committed to `routstack-devdocs/`
+- [x] `51b5cbe1` evaluated → 🔴 SKIP (upstream-only regression, bug does not exist in RoutStack)
 - [ ] `0526a226` cherry-picked with `web/classic/` pruned, brand-grep gate green, payment-rebrand strings preserved
 - [ ] `bun run build` exits 0
 - [ ] `bun run typecheck` ≤ 63 errors (current baseline)
 - [ ] `go build ./...` exits 0
 - [ ] Branch `sync/009-2026-05-14` ready to merge into `main`
-- [ ] `routstack/CHANGELOG.md` v0.1.0-rebrand frozen; new entry under "Unreleased" notes the upstream commits absorbed
+- [ ] `routstack/CHANGELOG.md` updated under "Unreleased"
 
 ## Out of scope (DEFER list)
 
